@@ -1,0 +1,57 @@
+SCANOSS – Downloads & Integration
+Resources
+1. SCANOSS Workbench
+Download:​
+https://github.com/scanoss/sbom-workbench/releases
+2. SCANOSS CLI
+GitHub Repository:​
+https://github.com/scanoss/scanoss.py
+Install via pip:
+pip install scanoss
+To verify:
+scanoss-py --version
+cd /path/to/your/codebase
+scanoss-py scan . --output results.json
+scanoss-py convert -i results.json -o results_SPDX --format=spdxlite
+scanoss-py convert -i results.json -o results_CycloneDX.json
+--format=cyclonedx
+scanoss-py convert -i results.json -o results_spdxlite.json
+--format=spdxlite
+scanoss-py convert -i results.json -o results.csv --format=csv
+If you have a SCANOSS API key, you can configure it like this:
+scanoss-py scan . --apiurl https://api.scanoss.com/scan/direct --key
+8S3d83y6zNwVxKTFPWx2QS33 --output results.json--skip-size 15000 --skip-snippets
+3. GitHub Actions – SCANOSS CI/CD Integration
+GitHub Action Sample Yaml File :​
+https://github.com/scanoss/scanoss-demo/blob/main/.github/workflows/scanoss.yml
+Sample Workflow (YAML):
+name: SCANOSS
+on:
+Pull_request:
+push:
+branches:
+- '*'
+workflow_dispatch:
+permissions:
+contents: read
+pull-requests: write
+checks: write
+actions: read
+jobs:
+scanoss-code-scan:
+name: SCANOSS Code Scan
+runs-on: ubuntu-latest
+steps:
+- name: Checkout codeuses: actions/checkout@v4
+- name: Run SCANOSS Code Scan
+id: scanoss-code-scan-step
+uses: scanoss/code-scan-action@v0
+with:
+policies: copyleft, undeclared
+dependencies.enabled: true
+#api.url: https://api.scanoss.com/scan/direct
+#api.key: ${{ secrets.SCANOSS_KEY }}
+- name: Print stdout scan command
+run: echo "${{ steps.scanoss-code-scan-step.outputs.stdout-scan-command }}"
+- name: Print Results
+run: cat "${{ steps.scanoss-code-scan-step.outputs.result-filepath }}"
